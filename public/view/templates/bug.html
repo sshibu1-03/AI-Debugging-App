@@ -1,0 +1,120 @@
+
+<!-- Displays AI debugging information and future validation results. -->
+<section class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <!-- Displays the AI recommendation panel heading. -->
+        <h2 class="h5 fw-bold mb-4">
+            AI Recommendation
+        </h2>
+        <!-- Displays the possible location of the software defect. -->
+        <div class="card border-primary-subtle bg-primary-subtle rounded-3 mb-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Likely Fault Location
+                </h3>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <div class="small text-secondary mb-1">File</div>
+                        <span id="faultFile" class="fw-semibold text-primary">
+                            Not analyzed
+                        </span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="small text-secondary mb-1">Function</div>
+                        <span id="faultFunction" class="fw-semibold">
+                            Not analyzed
+                        </span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="small text-secondary mb-1">Line Number</div>
+                        <span id="faultLine" class="fw-semibold">
+                            Not analyzed
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Displays the AI's explanation of the reported bug. -->
+        <div class="card rounded-3 mb-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Explanation
+                </h3>
+                <p id="aiExplanation" class="text-secondary mb-0">
+                    No analysis has been run yet.
+                </p>
+            </div>
+        </div>
+        <!-- Displays the source-code correction suggested by AI. -->
+        <div class="card rounded-3 mb-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Suggested Fix
+                </h3>
+                <pre id="suggestedFix" class="bg-light border rounded-2 p-3 mb-3 overflow-auto"><code>No fix generated yet.</code></pre>
+                <!-- Copies the correction when that functionality is implemented. -->
+                <button
+                    type="button"
+                    id="copyFixButton"
+                    class="btn btn-outline-primary btn-sm"
+                    disabled
+                >
+                    Copy Fix
+                </button>
+            </div>
+        </div>
+        <!-- Compares automated tests before and after the suggested fix. -->
+        <div class="card rounded-3 mb-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Validation Results
+                </h3>
+                <div class="row g-3">
+                    <!-- Displays test results from the original code. -->
+                    <div class="col-12 col-sm-6">
+                        <div class="bg-danger-subtle border border-danger-subtle rounded-2 p-3 h-100">
+                            <h4 class="h6 text-danger fw-bold mb-2">
+                                Before Fix
+                            </h4>
+                            <p id="testsBefore" class="small mb-0">
+                                Not tested
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Displays test results from the suggested correction. -->
+                    <div class="col-12 col-sm-6">
+                        <div class="bg-success-subtle border border-success-subtle rounded-2 p-3 h-100">
+                            <h4 class="h6 text-success fw-bold mb-2">
+                                After Fix
+                            </h4>
+                            <p id="testsAfter" class="small mb-0">
+                                Not tested
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Allows the developer to review the AI suggestion. -->
+        <div class="card rounded-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Developer Review
+                </h3>
+                <p class="text-secondary small mb-3">
+                    Review the suggested correction and test results
+                    before accepting the fix.
+                </p>
+                <!-- Remains disabled until developer review is implemented. -->
+                <button
+                    type="button"
+                    id="acceptFixButton"
+                    class="btn btn-primary"
+                    disabled
+                >
+                    Accept Suggestion
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

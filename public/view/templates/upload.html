@@ -1,0 +1,121 @@
+
+<!-- Displays the user's bug information and source-file inputs. -->
+<section class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <!-- Displays the input panel heading. -->
+        <h2 class="h5 fw-bold mb-4">Bug Input</h2>
+        <!-- Collects input for future debugging functionality. -->
+        <form id="bugForm" enctype="multipart/form-data">
+            <!-- Allows the user to select a programming language. -->
+            <div class="mb-4">
+                <label for="programmingLanguage" class="form-label fw-semibold">
+                    Programming Language
+                </label>
+                <select
+                    id="programmingLanguage"
+                    name="programmingLanguage"
+                    class="form-select"
+                >
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="typescript">TypeScript</option>
+                    <option value="cpp">C++</option>
+                    <option value="c">C</option>
+                    <option value="csharp">C#</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="php">PHP</option>
+                    <option value="ruby">Ruby</option>
+                    <option value="go">Go</option>
+                    <option value="rust">Rust</option>
+                    <option value="swift">Swift</option>
+                    <option value="kotlin">Kotlin</option>
+                    <option value="sql">SQL</option>
+                    <option value="r">R</option>
+                    <option value="dart">Dart</option>
+                    <option value="scala">Scala</option>
+                    <option value="matlab">MATLAB</option>
+                    <option value="perl">Perl</option>
+                    <option value="shell">Shell / Bash</option>
+                    <option value="powershell">PowerShell</option>
+                    <option value="lua">Lua</option>
+                </select>
+            </div>
+            <!-- Allows the developer to describe the software bug. -->
+            <div class="mb-4">
+                <label for="bugDescription" class="form-label fw-semibold">
+                    Bug Description
+                </label>
+                <textarea
+                    id="bugDescription"
+                    name="bugDescription"
+                    class="form-control"
+                    rows="5"
+                    placeholder="Describe what is going wrong with your code..."
+                    required
+                ></textarea>
+            </div>
+            <!-- Allows the developer to select source-code files. -->
+            <div class="mb-4">
+                <label for="sourceFiles" class="form-label fw-semibold">
+                    Source Files
+                </label>
+                <input
+                    type="file"
+                    id="sourceFiles"
+                    name="sourceFiles"
+                    class="form-control"
+                    accept=".py,.java,.js,.ts,.cpp,.cc,.c,.h,.hpp,.cs,.html,.css,.php,.rb,.go,.rs,.swift,.kt,.sql,.r,.dart,.scala,.m,.pl,.sh,.ps1,.lua,.txt"
+                    multiple
+                >
+                <div class="form-text mt-2">
+                    Select one or more source-code files.
+                </div>
+            </div>
+            <!-- Accepts optional error messages and stack traces. -->
+            <div class="mb-4">
+                <label for="errorInfo" class="form-label fw-semibold">
+                    Error / Stack Trace
+                    <span class="text-secondary fw-normal">(Optional)</span>
+                </label>
+                <textarea
+                    id="errorInfo"
+                    name="errorInfo"
+                    class="form-control"
+                    rows="5"
+                    placeholder="Paste error messages or stack traces here..."
+                ></textarea>
+            </div>
+            <!-- Accepts optional results from failed software tests. -->
+            <div class="mb-4">
+                <label for="failingTests" class="form-label fw-semibold">
+                    Failing Test Results
+                    <span class="text-secondary fw-normal">(Optional)</span>
+                </label>
+                <textarea
+                    id="failingTests"
+                    name="failingTests"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Paste failing test results here..."
+                ></textarea>
+            </div>
+            <!-- UI-only analysis button until the controller is implemented. -->
+            <button
+                type="button"
+                id="analyzeButton"
+                class="btn btn-primary w-100 fw-semibold py-2"
+            >
+                Analyze Bug
+            </button>
+            <!-- Reserved for future status and error messages. -->
+            <p
+                id="submissionStatus"
+                class="small mt-3 mb-0"
+                role="status"
+                aria-live="polite"
+            ></p>
+        </form>
+    </div>
+</section>
