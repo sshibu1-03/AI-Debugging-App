@@ -1,4 +1,3 @@
-
 // Handles bug description and error input from the form.
 export class BugController {
 

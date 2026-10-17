@@ -1,4 +1,5 @@
-// app.js: Main entry point wiring controllers togetherimport { BugController } from './BugController.js';
+// Main entry point wiring controllers together
+import { BugController } from './BugController.js';
 import { UploadController } from './UploadController.js';
 import { ApiController } from './api_controller.js';
 

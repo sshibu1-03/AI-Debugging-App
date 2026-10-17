@@ -4,7 +4,7 @@
  	
 	// leave alone
 	constructor() {
-		this.fileInput = document.getElementById(‘sourceFiles');
+		this.fileInput = document.getElementById('sourceFiles');
 	}
 
 	getSelectedFiles() {
@@ -44,7 +44,7 @@
       
 			// read fails
 			reader.onerror = () => {
-				reject(new Error(“Error! Failed to read file.”));
+				reject(new Error("Error! Failed to read file."));
 			};
       
 			reader.readAsText(file); 
