@@ -1,11 +1,18 @@
+<<<<<<< HEAD
 // Loads secret settings (API key, etc.) from the .env file.
 require("dotenv").config();   
 
+=======
+>>>>>>> 5ee6e91e75e88a6322210fba034580dee4f4d3b8
 // Imports the modules needed to run the server and load files.
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+<<<<<<< HEAD
 const apiRouter = require("./routes/api");
+=======
+const apiRoutes = require('./routes/api');
+>>>>>>> 5ee6e91e75e88a6322210fba034580dee4f4d3b8
 
 // Creates the Express application and sets the server port.
 const app = express();
@@ -16,6 +23,8 @@ const publicPath = path.join(__dirname, "public");
 
 // Allows the browser to load CSS, images, and other public files.
 app.use(express.static(publicPath, { index: false }));
+app.use(express.json({ limit: '2mb' }));
+app.use('/api', apiRoutes);
 
 // Lets the server read JSON request bodies (up to 2 MB for source files).
 app.use(express.json({ limit: "2mb" }));
