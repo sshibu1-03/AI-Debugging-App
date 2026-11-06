@@ -8,29 +8,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const uploadCtrl = new UploadController();
     const analyzeBtn = document.getElementById('analyzeButton');
 
-    analyzeBtn.addEventListener('click', () => {
+    analyzeBtn.addEventListener('click', async () => {
         if (!bugCtrl.validate()) return;
 
-        const bugData = bugCtrl.getBugData();
-        const files = uploadCtrl.getSelectedFiles();
+        if (uploadCtrl.getSelectedFiles().length === 0) {
+            ApiController.setStatus('Please select at least one source file.', true);
+            return;
+        }
 
-        // Handle failing tests input for validation panel.
+        const bugData = bugCtrl.getBugData();
+
+        // Handle failing tests input for validation panel
         const failingTests = document.getElementById('failingTests').value;
         document.getElementById('testsBefore').textContent = failingTests ? `Failed: ${failingTests}` : 'No failing tests provided.';
 
-        // Mock simulated response for Sprint 1 demonstration
-        ApiController.updateFaultLocation('main.py', 'process_data', 'Line 28');
+        ApiController.setLoading(true);
+        ApiController.setStatus('Analyzing your bug... this can take up to a minute.', false);
 
-        // Simulated AI response for testing the explanation feature.
-        // Replace this with the real AI response when integrated.
-        const aiResponse = {
-            explanation: `Analyzed bug for ${bugData.language}. Processed ${files.length} uploaded file(s). This is a demonstration response, not a verified diagnosis.`
-        };
-
-        // Validate and display the AI explanation.
-        ApiController.setExplanation(aiResponse);
-
-        document.getElementById('submissionStatus').textContent =
-            'Sprint 1 inputs captured successfully!';
+        try {
+            const files = await uploadCtrl.readSelectedFiles();
+            const result = await ApiController.analyze({ ...bugData, failingTests, files });
+            ApiController.showResult(result);
+            ApiController.setStatus('Analysis complete. Review the AI recommendation.', false);
+        } catch (err) {
+            ApiController.setStatus(err.message, true);
+        } finally {
+            ApiController.setLoading(false);
+        }
     });
 });
