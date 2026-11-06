@@ -1,54 +1,59 @@
-// cite: https://www.javascripttutorial.net/web-apis/javascript-filereader/
-// UploadController.js: Handles multi-file source uploads and selection
- export class UploadController {
- 	
-	// leave alone
-	constructor() {
-		this.fileInput = document.getElementById('sourceFiles');
-	}
 
-	getSelectedFiles() {
- 		return Array.from(this.fileInput.files).map(file => ({
-			name: file.name,
-			size: file.size,
-			type: file.type
-		}));
-	}
+export class UploadController {
 
-	// checks if there is a file
-	checkFile(file) {
-		if (!file) { 
-			throw new Error("Error! File not provided.");
-		} 
-		return true;
-	}
+    constructor() {
+        this.fileInput = document.querySelector('input[type="file"]');
+    }
 
-	// cite: https://developer.mozilla.org/en-US/docs/Web/API/FileReader
-	// https://developer.mozilla.org/en-US/docs/Web/API/FileReader/readAsText
-	// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
-	readFile(file) {
-		try {
- 			checkFile(file);
-		} catch (error) {
-			return reject(error); // exit
-		}
-    
-		// acts as a placeholder
-		return new Promise((resolve, reject) => {
-			const reader = new FileReader();
-      
-			// reads succeeds
-			reader.onload = () => {
-				resolve(reader.result); // contents of file becomes text string
-			};
-      
-			// read fails
-			reader.onerror = () => {
-				reject(new Error("Error! Failed to read file."));
-			};
-      
-			reader.readAsText(file); 
-		});
-    
-	}
+    // Check if the file is valid
+    checkFile(file) {
+        if (!file) {
+            throw new Error("No file selected.");
+        }
+        return true;
+    }
+
+    // Return all selected files
+    getSelectedFiles() {
+        if (!this.fileInput) {
+            return [];
+        }
+
+        return Array.from(this.fileInput.files);
+    }
+
+    // Read one file and return its contents
+    readFile(file) {
+        return new Promise((resolve, reject) => {
+            try {
+                this.checkFile(file);
+            } catch (error) {
+                return reject(error);
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                resolve(reader.result);
+            };
+
+            reader.onerror = () => {
+                reject(new Error("Error! Failed to read file."));
+            };
+
+            reader.readAsText(file);
+        });
+    }
+
+    // Read all selected files
+    async readSelectedFiles() {
+        const files = this.getSelectedFiles();
+
+        return Promise.all(
+            files.map(async (file) => ({
+                name: file.name,
+                content: await this.readFile(file)
+            }))
+        );
+    }
 }
