@@ -1,8 +1,8 @@
-
 // Imports the modules needed to run the server and load files.
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+const apiRoutes = require('./routes/api');
 
 // Creates the Express application and sets the server port.
 const app = express();
@@ -13,6 +13,8 @@ const publicPath = path.join(__dirname, "public");
 
 // Allows the browser to load CSS, images, and other public files.
 app.use(express.static(publicPath, { index: false }));
+app.use(express.json({ limit: '2mb' }));
+app.use('/api', apiRoutes);
 
 // Loads the main webpage when a user visits the website.
 app.get("/", (req, res) => {
