@@ -1,3 +1,6 @@
+// Loads secret settings (API key, etc.) from the .env file.
+require("dotenv").config();
+
 // Imports the modules needed to run the server and load files.
 const express = require("express");
 const path = require("path");

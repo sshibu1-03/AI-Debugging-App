@@ -1,5 +1,3 @@
-import { ResponseParser } from './responseParser.js';
-
 // Coordinates input payload and updates UI view fields
 export class ApiController {
     static updateFaultLocation(file, func, line) {

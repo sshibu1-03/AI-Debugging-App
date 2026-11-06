@@ -17,7 +17,11 @@ function parseAIResponse(rawText, files) {
 
     // gets the AI response from JSON data
     const explanation = jsonData.explanation; // returns string text made by AI
-    const locations = jsonData.locations; // returns array of objects, containing locations to the specific bug
+    // keeps only locations that point to a file the user actually submitted 
+    const fileNames = files.map(f => typeof f === 'string' ? f : f.name);
+    const locations = Array.isArray(jsonData.locations)
+        ? jsonData.locations.filter(loc => loc && fileNames.includes(loc.file))
+        : jsonData.locations;
 
     // validate results!
     validateResult(explanation, locations, files);
@@ -71,11 +75,11 @@ function validateResult(explanation, locations, files) {
             throw new Error(`Validation failed: Location at index ${i} requires a non-empty "file" string.`);
         }
 
-        if (loc.method !== null && typeof loc.method !== 'string') {
+        if (loc.method != null && typeof loc.method !== 'string') {
             throw new Error(`Validation failed: Location at index ${i} "method" must be a string or null.`);
         }
 
-        if (typeof loc.line !== 'number' || !Number.isInteger(loc.line) || loc.line < 1) {
+        if (loc.line != null && (!Number.isInteger(loc.line) || loc.line < 1)) {
             throw new Error(`Validation failed: Location at index ${i} requires a valid positive integer for "line".`);
         }
 
