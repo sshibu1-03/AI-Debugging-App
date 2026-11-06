@@ -1,3 +1,5 @@
+import { ResponseParser } from './responseParser.js';
+
 // Coordinates input payload and updates UI view fields
 export class ApiController {
     static updateFaultLocation(file, func, line) {
@@ -10,7 +12,7 @@ export class ApiController {
         document.getElementById('aiExplanation').textContent = text;
     }
 
-        // Sends the bug report to the server and returns { explanation, locations }.
+    // Sends the bug report to the server and returns { explanation, locations }.
     static async analyze(payload) {
         const response = await fetch('/api/analyze', {
             method: 'POST',
