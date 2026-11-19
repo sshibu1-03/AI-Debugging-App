@@ -49,6 +49,13 @@ function validateFix(fix, files) {
         fixedCode = lines.join('\n');
     }
 
+    // removes diff markers if the AI sent the file as a diff ("+" at the start of every line)
+    const codeLines = fixedCode.split('\n');
+    const nonEmpty = codeLines.filter((l) => l !== '');
+    if (nonEmpty.length > 0 && nonEmpty.every((l) => l.startsWith('+'))) {
+        fixedCode = codeLines.map((l) => (l.startsWith('+') ? l.slice(1) : l)).join('\n');
+    }
+
     // a "fix" identical to the original file changes nothing, so reject it
     if (typeof submitted === 'object' && submitted.content && fixedCode.trim() === submitted.content.trim()) {
         throw new Error('Validation failed: suggestedFix is identical to the original file');
