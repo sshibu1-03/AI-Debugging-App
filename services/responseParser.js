@@ -25,7 +25,7 @@ function parseAIResponse(rawText, files) {
 
     // validate results!
     validateResult(explanation, locations, files);
-    return {explanation, locations};
+    return {explanation, locations, rawFix: jsonData.suggestedFix};
 }
 
 function convertTextToString(rawText) {

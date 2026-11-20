@@ -10,13 +10,24 @@ function buildPrompt(report) {
     )
     .join('\n\n'); // Blank line between files
 
-  // System message: tells the AI its role and to reply ONLY in this exact JSON shape, so our code can read the answer reliably
+  // System message: tells the AI its role and to reply ONLY in this exact JSON shape (explanation, fault locations, and a separate suggested fix), and how the fix should be written
   const system =
     `You are a debugging assistant for small ${report.language} programs. ` +
     'Reply with ONLY a JSON object, no extra text, in this exact shape: ' +
-    '{"explanation": string, "locations": [{"file": string, "method": string, "line": number, "reason": string}]}. ' +
+
+    '{"explanation": string, ' +
+    '"locations": [{"file": string, "method": string, "line": number, "reason": string}],' +
+    '"suggestedFix": {"file": string, "summary": string, "fixedCode": string}}. ' +
+    
     'List the most likely location first. Only use file names that appear in the submitted files. ' +
-    'Use null for an unknown method or line.';
+    'Use null for an unknown method or line. ' +
+
+    'For suggestedFix: change only the file that contains the bug, make the smallest change that fixes it, ' +
+    'and do not change unrelated code. "fixedCode" must be the COMPLETE corrected file, not just the changed lines. ' +
+
+    '"summary" is one sentence describing the change. ' +
+    'Put code ONLY in suggestedFix.fixedCode, never in explanation or reason. ' +
+    'If you are not confident about a fix, set suggestedFix to null.';
 
   // User message: the bug report, one labeled section per part. Empty optional fields become "(none provided)" so the AI knows they're missing
   const user = [

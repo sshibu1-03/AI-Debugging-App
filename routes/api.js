@@ -1,9 +1,11 @@
 const express = require('express');
 
-// Loads the three service files: prompt builder, AI caller, reply checker
+// Loads the service files: prompt builder, AI caller, reply checker, suggestion fixer, test runner
 const { buildPrompt } = require('../services/promptBuilder');
 const { callLLM } = require('../services/llmService');
 const { parseAIResponse } = require('../services/responseParser');
+const { handleFix } = require('../services/fixSuggestionService');
+const { runTests, judgeFix } = require('../services/testRunnerService');
 
 const router = express.Router();
 
@@ -20,12 +22,28 @@ router.post('/analyze', async (req, res) => {
     return res.status(400).json({ error: 'Select at least one source file.' });
   }
 
+  // Check if every file has a name and text content
+  if (!files.every((f) => f && typeof f.name === 'string' && typeof f.content === 'string')) {
+    return res.status(400).json({ error: 'Each file must have a name and content.' });
+  }
+
   // Builds the prompt, calls the AI, checks its reply, and sends the result back
   try {
     const prompt = buildPrompt({ language, description, errorInfo, failingTests, files });
     const rawText = await callLLM(prompt, files);
-    const result = parseAIResponse(rawText, files);
-    res.json(result);
+    const { explanation, locations, rawFix } = parseAIResponse(rawText, files);
+    const fix = handleFix(rawFix, files); // { suggestedFix, fixStatus, fixError? }
+    
+    // Stories 16 + 20: run the same tests on the original and the suggested code,
+    // and only call the fix verified when the test results support it
+    let validation = null;
+    if (fix.fixStatus === 'generated') {
+      const before = await runTests(files);
+      const after = await runTests(files, fix.suggestedFix.file, fix.suggestedFix.fixedCode);
+      validation = { before, after, ...judgeFix(before, after) };
+    }
+
+    res.json({ explanation, locations, ...fix, validation });
   } 
   
   catch (err) {

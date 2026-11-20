@@ -25,6 +25,7 @@ async function callLLM(prompt, files) {
         { role: 'user', content: prompt.user },
       ],
       temperature: 0.2, // Lower = more focused, less random (0 = predictable, 1 = creative)
+      response_format: { type: 'json_object' }, // Forces the AI to reply with valid JSON only
     }),
     signal: AbortSignal.timeout(60000), // Gives up after 60 seconds so the user isn't left waiting
   });
