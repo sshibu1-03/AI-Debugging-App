@@ -1,9 +1,9 @@
-
 <!-- Displays the user's bug information and source-file inputs. -->
 <section class="card border-0 shadow-sm rounded-3">
     <div class="card-body p-4">
         <!-- Displays the input panel heading. -->
         <h2 class="h5 fw-bold mb-4">Bug Input</h2>
+
         <!-- Collects input for future debugging functionality. -->
         <form id="bugForm" enctype="multipart/form-data">
             <!-- Allows the user to select a programming language. -->
@@ -19,6 +19,7 @@
                     <option value="python">Python</option>
                 </select>
             </div>
+
             <!-- Allows the developer to describe the software bug. -->
             <div class="mb-4">
                 <label for="bugDescription" class="form-label fw-semibold">
@@ -33,6 +34,7 @@
                     required
                 ></textarea>
             </div>
+
             <!-- Allows the developer to select source-code files. -->
             <div class="mb-4">
                 <label for="sourceFiles" class="form-label fw-semibold">
@@ -50,6 +52,7 @@
                     Select one or more source-code files.
                 </div>
             </div>
+
             <!-- Accepts optional error messages and stack traces. -->
             <div class="mb-4">
                 <label for="errorInfo" class="form-label fw-semibold">
@@ -64,6 +67,7 @@
                     placeholder="Paste error messages or stack traces here..."
                 ></textarea>
             </div>
+
             <!-- Accepts optional results from failed software tests. -->
             <div class="mb-4">
                 <label for="failingTests" class="form-label fw-semibold">
@@ -78,6 +82,140 @@
                     placeholder="Paste failing test results here..."
                 ></textarea>
             </div>
+
+            <!-- Test files stay separate from the Python source files above. -->
+            <fieldset id="testCasePanel" class="border rounded p-3 mb-4">
+                <legend class="float-none w-auto px-2 h6 fw-bold">
+                    Test Cases
+                </legend>
+
+                <p class="small text-secondary">
+                    Enter the text the program reads from standard input and
+                    the output it should print. Empty input or output is
+                    allowed. Tests are optional for analysis and required
+                    for validation.
+                </p>
+
+                <div class="mb-3">
+                    <label for="testCaseName" class="form-label">
+                        Test name
+                    </label>
+                    <input
+                        id="testCaseName"
+                        type="text"
+                        class="form-control"
+                        maxlength="100"
+                        placeholder="Example: Add two positive numbers"
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="testCaseInput" class="form-label">
+                        Standard input
+                    </label>
+                    <textarea
+                        id="testCaseInput"
+                        class="form-control font-monospace"
+                        rows="2"
+                        maxlength="4000"
+                        placeholder="Example: 2 3"
+                    ></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="testCaseExpected" class="form-label">
+                        Expected printed output
+                    </label>
+                    <textarea
+                        id="testCaseExpected"
+                        class="form-control font-monospace"
+                        rows="2"
+                        maxlength="4000"
+                        placeholder="Example: 5"
+                    ></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button
+                        id="addTestCaseButton"
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                    >
+                        Add Test
+                    </button>
+                    <button
+                        id="clearTestDraftButton"
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                    >
+                        Clear Entry
+                    </button>
+                </div>
+
+                <label for="testCaseFiles" class="form-label">
+                    Import test cases
+                </label>
+                <input
+                    id="testCaseFiles"
+                    type="file"
+                    class="form-control"
+                    accept=".json,application/json"
+                    multiple
+                    aria-describedby="testFileHelp testCaseStatus"
+                >
+                <div id="testFileHelp" class="form-text">
+                    JSON files, up to 64 KB each. Add up to 25 tests.
+                </div>
+
+                <details class="small mt-2">
+                    <summary>JSON file format</summary>
+                    <pre class="bg-light border rounded p-2 mt-2 overflow-auto">[
+  {
+    "name": "Add positive numbers",
+    "input": "2 3\n",
+    "expectedOutput": "5\n"
+  }
+]</pre>
+                    <p class="text-secondary mb-0">
+                        Use \n for a line break. These files describe inputs
+                        and expected outputs; they do not contain Python
+                        test code.
+                    </p>
+                </details>
+
+                <p
+                    id="testCaseStatus"
+                    class="small mt-2"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <h3 class="h6 mt-3">Review tests</h3>
+                <p id="testCaseCount" class="small text-secondary">
+                    0 selected / 0 added
+                </p>
+                <p id="noTestCases" class="small text-secondary">
+                    No tests added yet.
+                </p>
+
+                <ul id="testCaseList" class="list-unstyled mb-3"></ul>
+
+                <div class="form-check">
+                    <input
+                        id="testCasesReviewed"
+                        type="checkbox"
+                        class="form-check-input"
+                        disabled
+                    >
+                    <label
+                        for="testCasesReviewed"
+                        class="form-check-label small"
+                    >
+                        I reviewed the selected tests and expected outputs.
+                    </label>
+                </div>
+            </fieldset>
+
             <!-- UI-only analysis button until the controller is implemented. -->
             <button
                 type="button"
@@ -86,6 +224,7 @@
             >
                 Analyze Bug
             </button>
+
             <!-- Reserved for future status and error messages. -->
             <p
                 id="submissionStatus"
@@ -93,6 +232,40 @@
                 role="status"
                 aria-live="polite"
             ></p>
+
+            <div class="border-top pt-3 mt-3">
+                <label
+                    for="validationEntryFile"
+                    class="form-label small fw-semibold"
+                >
+                    Python file to run
+                </label>
+                <select
+                    id="validationEntryFile"
+                    class="form-select form-select-sm mb-2"
+                    disabled
+                >
+                    <option value="">Select source files above</option>
+                </select>
+
+                <button
+                    id="validateTestsButton"
+                    type="button"
+                    class="btn btn-outline-primary w-100"
+                    disabled
+                >
+                    Validate Reviewed Tests
+                </button>
+
+                <p
+                    id="validationStatus"
+                    class="small mt-2 mb-0"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Analyze the source code to get a suggested correction first.
+                </p>
+            </div>
         </form>
     </div>
 </section>
