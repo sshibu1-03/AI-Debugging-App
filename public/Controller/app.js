@@ -3,6 +3,9 @@ import { BugController } from './BugController.js';
 import { UploadController } from './UploadController.js';
 import { ApiController } from './api_controller.js';
 import { ValidationController } from './ValidationController.js';
+import { TestCase } from '../model/TestCase.js';
+
+let validationContext = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     const bugCtrl = new BugController();
