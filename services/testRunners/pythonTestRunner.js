@@ -9,7 +9,7 @@ async function runTestCase({ sourceCode, testCase, timeoutMs }) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-debug-python-'));
     const sourcePath = path.join(directory, 'submitted_source.py');
     const harnessPath = path.join(directory, 'test_harness.py');
-    
+
     // writes user's source code into 'submitted_source.py'
     fs.writeFileSync(sourcePath, sourceCode, 'utf8');
 
@@ -103,5 +103,42 @@ print(json.dumps(result))
     });
 }
 
+// Story 15/16: runs a whole program the way the test-case form describes it:
+// copy all submitted files into a temporary folder, run the entry file,
+// type the test's input into it, and capture what it prints.
+async function runProgram({ files, entryFile, input, timeoutMs }) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-debug-run-'));
+
+    for (const file of files) {
+        // basename stops names like "../x.py" from escaping the temporary folder
+        fs.writeFileSync(path.join(directory, path.basename(file.name)), file.content, 'utf8');
+    }
+
+    return new Promise((resolve) => {
+        const child = spawn(process.env.PYTHON_CMD || 'python', [path.basename(entryFile)], {
+            cwd: directory,
+            env: { ...process.env, PYTHONPATH: '', PYTHONNOUSERSITE: '1' },
+            windowsHide: true
+        });
+        let stdout = '';
+        let stderr = '';
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+
+        child.stdout.on('data', (chunk) => { stdout += chunk; });
+        child.stderr.on('data', (chunk) => { stderr += chunk; });
+        child.stdin.on('error', () => { }); // ignore programs that exit before reading input
+        child.stdin.end(input || '');
+
+        const finish = (result) => {
+            clearTimeout(timer);
+            fs.rmSync(directory, { recursive: true, force: true });
+            resolve(result);
+        };
+        child.on('close', (exitCode) => finish({ exitCode, stdout, stderr, timedOut }));
+        child.on('error', (error) => finish({ exitCode: null, stdout, stderr: error.message, timedOut: false }));
+    });
+}
+
 // exports function so other files can require() and use it
-module.exports = { runTestCase };
+module.exports = { runTestCase, runProgram };

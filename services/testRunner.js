@@ -21,4 +21,13 @@ async function runTestCase({ language = 'python', sourceCode, testCase, timeoutM
     return runner.runTestCase({ sourceCode, testCase, timeoutMs });
 }
 
-module.exports = { runTestCase, registerTestRunner };
+// Runs a whole program (entry file + typed input) with the runner for its language
+async function runProgram({ language = 'python', files, entryFile, input, timeoutMs = 5000 }) {
+    const runner = runners.get(String(language).trim().toLowerCase());
+    if (!runner || typeof runner.runProgram !== 'function') {
+        throw new Error(`No test runner is registered for "${language}".`);
+    }
+    return runner.runProgram({ files, entryFile, input, timeoutMs });
+}
+
+module.exports = { runTestCase, runProgram, registerTestRunner };

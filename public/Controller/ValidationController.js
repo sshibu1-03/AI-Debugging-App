@@ -98,15 +98,15 @@ export class ValidationController {
 
         this.report = report;
 
-        const fix = result.fix;
+        const fix = result.suggestedFix;
 
         this.fix = fix &&
             typeof fix.file === 'string' &&
-            typeof fix.code === 'string' &&
-            fix.code.trim() &&
+            typeof fix.fixedCode === 'string' &&
+            fix.fixedCode.trim() &&
             report.files.some(file => file.name === fix.file)
-                ? { file: fix.file, code: fix.code }
-                : null;
+            ? { file: fix.file, code: fix.fixedCode }
+            : null;
 
         this.resetResults();
     }

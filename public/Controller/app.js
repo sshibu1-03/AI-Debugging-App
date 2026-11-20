@@ -17,6 +17,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Story 18: connect validation requests and previously failing tests.
     const validationCtrl = new ValidationController(uploadCtrl);
 
+    // Stories 17, 19, 20: fill the comparison table, regression warning,
+    // and the verified / not verified message when validation finishes
+    document.addEventListener('validation:completed', (event) => {
+        const data = event.detail;
+        ApiController.showValidationResults({ tests: data.results });
+
+        document.getElementById('regressionWarning').textContent =
+            data.regressions.length > 0
+                ? `Potential regressions: ${data.regressions.join(', ')}`
+                : 'No regressions found.';
+        document.getElementById('regressionWarning').classList.toggle('text-danger', data.regressions.length > 0);
+        document.getElementById('regressionWarning').classList.toggle('text-success', data.regressions.length === 0);
+
+        const message = document.getElementById('validationMessage');
+        message.textContent = data.success
+            ? 'Fix verified: every previously failing test now passes and nothing regressed.'
+            : `Fix not verified: ${data.warning}`;
+        message.classList.toggle('text-success', data.success);
+        message.classList.toggle('text-danger', !data.success);
+    });
+
     const analyzeBtn = document.getElementById('analyzeButton');
 
     analyzeBtn.addEventListener('click', async () => {
