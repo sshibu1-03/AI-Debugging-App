@@ -6,6 +6,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const apiRouter = require('./routes/api');
+const validationRouter = require('./routes/validation');
 
 // Creates the Express application and sets the server port.
 const app = express();
@@ -16,14 +17,13 @@ const publicPath = path.join(__dirname, "public");
 
 // Allows the browser to load CSS, images, and other public files.
 app.use(express.static(publicPath, { index: false }));
-app.use(express.json({ limit: '2mb' }));
-app.use('/api', apiRouter);
 
 // Lets the server read JSON request bodies (up to 2 MB for source files).
 app.use(express.json({ limit: "2mb" }));
 
-// Connects the API routes, so routes/api.js "/analyze" becomes "/api/analyze".
-app.use("/api", apiRouter);  
+// Connects the API routes: "/analyze" becomes "/api/analyze", "/validate" becomes "/api/validate".
+app.use("/api", apiRouter);
+app.use("/api", validationRouter);
 
 // Loads the main webpage when a user visits the website.
 app.get("/", (req, res) => {

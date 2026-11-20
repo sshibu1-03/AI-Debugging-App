@@ -5,7 +5,6 @@ const { buildPrompt } = require('../services/promptBuilder');
 const { callLLM } = require('../services/llmService');
 const { parseAIResponse } = require('../services/responseParser');
 const { handleFix } = require('../services/fixSuggestionService');
-const { runTests, judgeFix } = require('../services/testRunnerService');
 
 const router = express.Router();
 
@@ -33,19 +32,15 @@ router.post('/analyze', async (req, res) => {
     const rawText = await callLLM(prompt, files);
     const { explanation, locations, rawFix } = parseAIResponse(rawText, files);
     const fix = handleFix(rawFix, files); // { suggestedFix, fixStatus, fixError? }
-    
-    // Stories 16 + 20: run the same tests on the original and the suggested code,
-    // and only call the fix verified when the test results support it
-    let validation = null;
-    if (fix.fixStatus === 'generated') {
-      const before = await runTests(files);
-      const after = await runTests(files, fix.suggestedFix.file, fix.suggestedFix.fixedCode);
-      validation = { before, after, ...judgeFix(before, after) };
-    }
 
-    res.json({ explanation, locations, ...fix, validation });
-  } 
-  
+    // Sends the original version of the fixed file too, so the page can show both side by side
+    const original = fix.suggestedFix
+      ? files.find((f) => f.name === fix.suggestedFix.file)
+      : null;
+
+    res.json({ explanation, locations, ...fix, originalCode: original ? original.content : null });
+  }
+
   catch (err) {
     // If anything above fails, log the real error and send a readable message instead
     console.error('Analysis failed:', err.message);

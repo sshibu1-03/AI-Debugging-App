@@ -1,73 +1,61 @@
-const { runTestCase } = require('./testRunner');
+const { runProgram } = require('./testRunner');
 
-// checks that test cases contain required values
-function normalizeTestCases(testCases) {
-    if (!Array.isArray(testCases) || testCases.length === 0) {
-        throw new Error('At least one test case is required.');
-    }
-
-    for (const test of testCases) {
-        if (!test || typeof test !== 'object') throw new Error('Each test case must be an object.');
-        if (!String(test.name || '').trim()) throw new Error('Each test case requires a name.');
-        if (!test.code && (!test.function || !Array.isArray(test.input) || test.expected === undefined)) {
-            throw new Error(`Test "${test.name}" is invalid. Provide function, input, and expected, or test code.`);
-        }
-    }
+// Compares printed output the way a person would: ignores Windows vs Mac line endings
+// and trailing spaces/blank lines at the end
+function sameOutput(actual, expected) {
+    const clean = (text) => String(text).replace(/\r\n/g, '\n').trimEnd();
+    return clean(actual) === clean(expected);
 }
 
-async function validateFix({ language = 'python', originalCode, suggestedCode, testCases, timeoutMs }) {
-    normalizeTestCases(testCases);
-    // after normalizing the test cases, check that both the original and suggested code exist
-    if (typeof originalCode !== 'string' || !originalCode.trim()) throw new Error('Original source code is required.');
-    if (typeof suggestedCode !== 'string' || !suggestedCode.trim()) throw new Error('Suggested source code is required.');
+// Turns one program run into the outcome shape the page expects: { status, actualOutput, error }
+function toOutcome(run, expectedOutput) {
+    if (run.timedOut) {
+        return { status: 'error', actualOutput: run.stdout, error: 'Test execution timed out.' };
+    }
+    if (run.exitCode !== 0) {
+        return { status: 'error', actualOutput: run.stdout, error: run.stderr.trim() || `Python exited with code ${run.exitCode}.` };
+    }
+    return {
+        status: sameOutput(run.stdout, expectedOutput) ? 'pass' : 'fail',
+        actualOutput: run.stdout,
+        error: ''
+    };
+}
 
-    // initialize variables
-    const tests = [];
-    const regressions = [];
-    let incomplete = false;
+// Story 16 + 20: runs every test on the original files and on the files with the fix applied,
+// using the same entry file, inputs and time limit, then decides whether the fix is proven
+async function validateFix({ language = 'python', entryFile, files, fix, testCases, timeoutMs }) {
+    // the suggested version = the original files, with the fixed file swapped in
+    const suggestedFiles = files.map((file) =>
+        file.name === fix.file ? { name: file.name, content: fix.code } : file
+    );
 
-    // goes through each test case
-    for (const testCase of testCases) {
-        // runTestCase is from TestRunner.js: stores pass, fail, or execution-errors
-        const before = await runTestCase({ language, sourceCode: originalCode, testCase, timeoutMs }); // stores the results before
-        const after = await runTestCase({ language, sourceCode: suggestedCode, testCase, timeoutMs }); // stores the results after
-        const beforeStatus = before.status;
-        const afterStatus = after.status;
-
-        if (beforeStatus === 'execution_error' || afterStatus === 'execution_error') incomplete = true;
-
-        // comparison starts with default vallue 'no change' and gets reassigned if specific
-        // conditions are met as the code compares the before and after statuses
-        let comparison = 'No change';
-        if (beforeStatus === 'fail' && afterStatus === 'pass') comparison = 'Fixed';
-        else if (beforeStatus === 'pass' && afterStatus !== 'pass') {
-            comparison = 'Possible regression'; // such as here
-            regressions.push(testCase.name);
-        } else if (beforeStatus !== afterStatus) comparison = 'Changed'; // and here
-
-        tests.push({ name: testCase.name, before, after, comparison });
+    const results = [];
+    for (const test of testCases) {
+        const settings = { language, entryFile, input: test.input, timeoutMs };
+        const before = toOutcome(await runProgram({ ...settings, files }), test.expectedOutput);
+        const after = toOutcome(await runProgram({ ...settings, files: suggestedFiles }), test.expectedOutput);
+        results.push({ testId: test.id, name: test.name, before, after });
     }
 
-    const previouslyFailing = tests.filter((test) =>
-        test.before.status === 'fail' || test.before.status === 'execution_error'
-    );
-    const fixesResolved = previouslyFailing.every((test) => test.after.status === 'pass');
-    const success = !incomplete && previouslyFailing.length > 0 && fixesResolved && regressions.length === 0;
+    const previouslyFailing = results.filter((r) => r.before.status !== 'pass');
+    const regressions = results.filter((r) => r.before.status === 'pass' && r.after.status !== 'pass').map((r) => r.name);
+    const incomplete = results.some((r) => r.after.status === 'error');
+    const allFixed = previouslyFailing.every((r) => r.after.status === 'pass');
 
-    // returns test name, before status, after status, possible regression/incomplete, success, and a warning.
-    return {
-        tests,
-        regressions,
-        incomplete,
-        success,
-        warning: success
-            ? null
-            : incomplete
-                ? 'Validation is incomplete because one or more test runs encountered an execution error.'
-                : previouslyFailing.length === 0
-                    ? 'Validation cannot confirm the fix because no previously failing test was identified.'
-                    : 'The correction is not marked successful because required test evidence did not pass.'
-    };
+    // Story 20: successful ONLY if something was failing, every one of those now passes,
+    // nothing that passed before now fails, and no run on the suggested code crashed
+    const success = previouslyFailing.length > 0 && allFixed && regressions.length === 0 && !incomplete;
+
+    let warning = null;
+    if (!success) {
+        if (previouslyFailing.length === 0) warning = 'All tests already passed on the original code, so they cannot show that the fix corrects anything.';
+        else if (incomplete) warning = 'Validation is incomplete: the suggested code crashed or timed out on at least one test.';
+        else if (regressions.length > 0) warning = `The fix breaks test(s) that passed before: ${regressions.join(', ')}.`;
+        else warning = 'Not every previously failing test passes with the suggested code.';
+    }
+
+    return { results, regressions, incomplete, success, warning };
 }
 
 module.exports = { validateFix };

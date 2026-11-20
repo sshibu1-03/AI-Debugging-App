@@ -64,7 +64,7 @@ static showSuggestedFix(originalCode, suggestedCode) {
     // Story 13: Show code comparison.
     this.showSuggestedFix(
         result.originalCode,
-        result.suggestedFix?.code ?? result.suggestedFix
+        result.suggestedFix?.fixedCode
     );
 
         const [first, ...others] = result.locations;
