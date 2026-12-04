@@ -47,17 +47,28 @@
                     class="form-control"
                     accept=".py"
                     multiple
+                    aria-describedby="sourceFileHelp sourceFileCount"
                 >
-                <div class="form-text mt-2">
+                <div id="sourceFileHelp" class="form-text mt-2">
                     Select one or more source-code files.
                 </div>
-                <p id="sourceFileCount" class="small text-secondary mt-2 mb-1">
+                <p
+                    id="sourceFileCount"
+                    class="small text-secondary mt-2 mb-1"
+                    role="status"
+                    aria-live="polite"
+                >
                     0 selected
                 </p>
                 <p id="noSourceFiles" class="small text-secondary mb-2">
                     No source files selected.
                 </p>
-                <ul id="sourceFileList" class="list-unstyled mb-0"></ul>
+                <h3 class="h6 mt-3">Review selected files</h3>
+                <ul
+                    id="sourceFileList"
+                    class="list-unstyled mb-0"
+                    aria-label="Selected source files"
+                ></ul>
             </div>
 
             <!-- Accepts optional error messages and stack traces. -->

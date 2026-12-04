@@ -12,9 +12,11 @@ export class UploadController {
         // Use the source input's ID so JSON test uploads stay separate.
         this.fileInput = document.getElementById('sourceFiles');
         this.fileList = document.getElementById('sourceFileList');
+        this.selectedFiles = Array.from(this.fileInput?.files || []);
 
-        // checks if the fileInput HTML exists befire event listener
+        // Keep the in-memory selection authoritative; the input mirrors it.
         this.fileInput?.addEventListener('change', () => {
+            this.selectedFiles = Array.from(this.fileInput.files);
             this.renderSourceFiles(); // forces a re-render of the file list when the user changes file list
         });
         this.renderSourceFiles();
@@ -36,11 +38,7 @@ export class UploadController {
 
     // Return all selected files
     getSelectedFiles() {
-        if (!this.fileInput) {
-            return [];
-        }
-
-        return Array.from(this.fileInput.files);
+        return [...this.selectedFiles];
     }
 
     // boolean to disable the file input and remove buttons when analysis is being ran
@@ -77,7 +75,7 @@ export class UploadController {
 
         // loops through each selected file and
         // creates a list item with a preview button and remove button
-        for (const file of files) {
+        files.forEach((file, index) => {
             const item = document.createElement('li');
             item.className = 'border rounded p-3 mb-2';
 
@@ -125,16 +123,7 @@ export class UploadController {
             removeButton.textContent = 'Remove';
             removeButton.setAttribute('aria-label', `Remove ${file.name}`);
             removeButton.addEventListener('click', () => {
-                // when button is clicked, remove the file from the file input and re-render the list
-                const dataTransfer = new DataTransfer();
-                this.getSelectedFiles()
-                    .filter(selected => selected !== file)
-                    .forEach(selected => dataTransfer.items.add(selected));
-
-                this.fileInput.files = dataTransfer.files;
-                this.fileInput.dispatchEvent(
-                    new Event('change', { bubbles: true })
-                );
+                this.removeSelectedFile(index);
             });
 
             // appends the preview and remove buttons to the list item
@@ -142,7 +131,30 @@ export class UploadController {
             header.append(previewButton, removeButton);
             item.append(header, preview);
             this.fileList.appendChild(item);
+        });
+    }
+
+    // Remove one reviewed file while preserving the order of the remaining files.
+    removeSelectedFile(index) {
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= this.selectedFiles.length
+        ) {
+            throw new RangeError('Source file selection is out of date.');
         }
+
+        const remainingFiles = this.selectedFiles.filter(
+            (_, fileIndex) => fileIndex !== index
+        );
+        const dataTransfer = new DataTransfer();
+
+        remainingFiles.forEach(file => dataTransfer.items.add(file));
+        this.fileInput.files = dataTransfer.files;
+        this.selectedFiles = remainingFiles;
+        this.fileInput.dispatchEvent(
+            new Event('change', { bubbles: true })
+        );
     }
 
     // Read one file and return its contents
@@ -169,9 +181,7 @@ export class UploadController {
     }
 
     // Read all selected files
-    async readSelectedFiles() {
-        const files = this.getSelectedFiles();
-
+    async readSelectedFiles(files = this.getSelectedFiles()) {
         return Promise.all(
             files.map(async (file) => ({
                 name: file.name,

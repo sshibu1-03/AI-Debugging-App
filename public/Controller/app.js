@@ -122,7 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     analyzeBtn.addEventListener('click', async () => {
         if (!bugCtrl.validate()) return;
 
-        if (uploadCtrl.getSelectedFiles().length === 0) {
+        const selectedFiles = uploadCtrl.getSelectedFiles();
+        if (selectedFiles.length === 0) {
             ApiController.setStatus(
                 'Please select at least one source file.',
                 true
@@ -140,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : 'No failing tests provided.';
 
         ApiController.setLoading(true);
+        uploadCtrl.setSourceFilesDisabled(true);
         ApiController.setStatus(
             'Analyzing your bug... this can take up to a minute.',
             false
@@ -149,7 +151,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const analysisRevision = validationCtrl.beginAnalysis();
 
         try {
-            const files = await uploadCtrl.readSelectedFiles();
+            const files = await uploadCtrl.readSelectedFiles(selectedFiles);
+
+            if (analysisRevision !== validationCtrl.analysisRevision) {
+                ApiController.setStatus('The report changed. Click Analyze Bug again.', false);
+                return;
+            }
 
             const result = await ApiController.analyze({
                 ...bugData,
@@ -201,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ApiController.setStatus(err.message, true);
         } finally {
             ApiController.setLoading(false);
+            uploadCtrl.setSourceFilesDisabled(false);
         }
     });
 });
