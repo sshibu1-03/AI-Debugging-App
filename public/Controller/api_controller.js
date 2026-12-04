@@ -91,7 +91,7 @@ static showSuggestedFix(originalCode, suggestedCode) {
             list.appendChild(item);
         });
     }
-    
+
 // Story 17: Request validation from the backend.
 static async validate(payload) {
     const response = await fetch('/api/validate', {
@@ -176,20 +176,22 @@ static showValidationResults(result) {
     message.textContent =
         'Validation results displayed for original and suggested code.';
 }
- 
+
+    // Display the developer's decision for the current suggestion.
+    static showDecision(message, decision = '') {
+        const status = document.getElementById('decisionMessage');
+        status.textContent = message;
+        status.dataset.decision = decision;
+        status.classList.toggle('text-secondary', !decision);
+        status.classList.toggle('text-success', decision === 'accepted');
+        status.classList.toggle('text-danger', decision === 'rejected');
+    }
+
     // Shows a message under the Analyze button (red when it is an error).
     static setStatus(message, isError) {
         const status = document.getElementById('submissionStatus');
         status.textContent = message;
         status.classList.toggle('text-danger', isError);
-    }
-
-    static showDecision(message, decision) {
-        const status = document.getElementById('decisionMessage');
-        status.textContent = message;
-        status.classList.toggle('text-success', decision === 'accepted');
-        status.classList.toggle('text-danger', decision === 'rejected');
-        status.classList.toggle('text-secondary', !decision);
     }
 
     // Disables the Analyze button and shows a spinner while waiting.
