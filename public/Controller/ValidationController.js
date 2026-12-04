@@ -82,6 +82,7 @@ export class ValidationController {
         this.analysisRevision += 1;
         this.report = null;
         this.fix = null;
+        this.onAnalysisCleared?.();
         this.resetResults();
     }
 

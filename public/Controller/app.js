@@ -1,4 +1,3 @@
-
 // Main entry point wiring controllers together.
 import { BugController } from './BugController.js';
 import { UploadController } from './UploadController.js';
@@ -48,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
+    validationCtrl.onAnalysisCleared = () => setSuggestion(null);
+
     // Story 21: Accept correction.
     acceptButton.addEventListener('click', () => {
         if (!currentSuggestion || developerDecision) return;
@@ -64,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rejectButton.disabled = true;
     });
 
-    // Story 21: Reject correction.
+    // Story 22: Reject correction.
     rejectButton.addEventListener('click', () => {
         if (!currentSuggestion || developerDecision) return;
 
@@ -138,11 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `Failed: ${failingTests}`
                 : 'No failing tests provided.';
 
-        // Story 21: Reset decision when starting a new analysis.
-        setSuggestion(null);
-
         ApiController.setLoading(true);
-        uploadCtrl.setSourceFilesDisabled(true); // prevents changing the file selection when analysis is being ran
         ApiController.setStatus(
             'Analyzing your bug... this can take up to a minute.',
             false
@@ -159,6 +156,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 failingTests,
                 files
             });
+
+            if (analysisRevision !== validationCtrl.analysisRevision) {
+                ApiController.setStatus('The report changed. Click Analyze Bug again.', false);
+                return;
+            }
 
             ApiController.showResult(result);
 
@@ -199,7 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ApiController.setStatus(err.message, true);
         } finally {
             ApiController.setLoading(false);
-            uploadCtrl.setSourceFilesDisabled(false); // after analysis is comeplete, re-enable file selection
         }
     });
 });
