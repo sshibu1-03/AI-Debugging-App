@@ -81,6 +81,31 @@ document.addEventListener('DOMContentLoaded', () => {
         rejectButton.disabled = true;
     });
 
+        // Story 20: Clear old validation results whenever the tests change
+    // or a new validation starts, so an old verdict is never shown as current.
+    document.addEventListener('validation:reset', () => {
+        document.getElementById('testsBefore').textContent = 'Not tested';
+        document.getElementById('testsAfter').textContent = 'Not tested';
+
+        const regressionWarning = document.getElementById('regressionWarning');
+        regressionWarning.textContent = 'Potential regressions will be shown here after validation.';
+        regressionWarning.classList.add('text-danger');
+        regressionWarning.classList.remove('text-success');
+
+        const tableBody = document.getElementById('testComparisonBody');
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.className = 'text-secondary text-center';
+        cell.textContent = 'No validation results available.';
+        row.appendChild(cell);
+        tableBody.replaceChildren(row);
+
+        const message = document.getElementById('validationMessage');
+        message.textContent = 'Validation has not been run yet.';
+        message.classList.remove('text-success', 'text-danger');
+    });
+    
     // Stories 17, 19, 20: Display validation results.
     document.addEventListener('validation:completed', (event) => {
         const data = event.detail;

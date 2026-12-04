@@ -123,6 +123,9 @@ export class ValidationController {
         this.upload.testPanel.disabled = this.upload.importingTests;
 
         this.view.reset();
+        // Story 20: tell the page to clear any old verdict, so a "Fix verified"
+        // message never stays on screen for tests that have not been validated
+        document.dispatchEvent(new CustomEvent('validation:reset'));
         this.updateAvailability();
     }
 
