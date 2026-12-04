@@ -1,18 +1,23 @@
-<!-- Displays AI debugging information and future validation results. -->
+
+<!-- Sprint 4: AI debugging results and developer review -->
 <section class="card border-0 shadow-sm rounded-3">
     <div class="card-body p-4">
 
-        <!-- Displays the AI recommendation panel heading. -->
-        <h2 class="h5 fw-bold mb-4">
-            AI Recommendation
+        <!-- Story 25: Analysis results heading -->
+        <h2
+            id="analysisResultsHeading"
+            class="h5 fw-bold mb-4"
+            tabindex="-1">
+            Step 3: Review Diagnosis and Suggested Fix
         </h2>
 
-        <!-- Displays the possible location of the software defect. -->
+        <!-- Likely Fault Location -->
         <div class="card border-primary-subtle bg-primary-subtle rounded-3 mb-3">
             <div class="card-body p-3 p-lg-4">
                 <h3 class="h6 fw-bold mb-3">
                     Likely Fault Location
                 </h3>
+
                 <div class="row g-3">
                     <div class="col-12 col-md-4">
                         <div class="small text-secondary mb-1">File</div>
@@ -20,12 +25,14 @@
                             Not analyzed
                         </span>
                     </div>
+
                     <div class="col-12 col-md-4">
                         <div class="small text-secondary mb-1">Function</div>
                         <span id="faultFunction" class="fw-semibold">
                             Not analyzed
                         </span>
                     </div>
+
                     <div class="col-12 col-md-4">
                         <div class="small text-secondary mb-1">Line Number</div>
                         <span id="faultLine" class="fw-semibold">
@@ -33,12 +40,16 @@
                         </span>
                     </div>
                 </div>
-                <p id="faultReason" class="small text-secondary mt-3 mb-0"></p>
-                <ul id="otherLocations" class="small text-secondary mt-2 mb-0"></ul> 
+
+                <p id="faultReason"
+                   class="small text-secondary mt-3 mb-0"></p>
+
+                <ul id="otherLocations"
+                    class="small text-secondary mt-2 mb-0"></ul>
             </div>
         </div>
 
-        <!-- Displays the AI's explanation of the reported bug. -->
+        <!-- AI Explanation -->
         <div class="card rounded-3 mb-3">
             <div class="card-body p-3 p-lg-4">
                 <h3 class="h6 fw-bold mb-3">
@@ -49,152 +60,196 @@
                         AI suggestion
                     </span>
                 </h3>
-                <p id="aiExplanation" class="text-secondary mb-0">
+
+                <p id="aiExplanation"
+                   class="text-secondary mb-0">
                     No analysis has been run yet.
                 </p>
             </div>
         </div>
 
-        <!-- Displays the source-code correction suggested by AI. -->
-        
-<!-- Story 13: Display original and suggested source code. -->
-<div class="card rounded-3 mb-3">
-    <div class="card-body p-3 p-lg-4">
-        <h3 class="h6 fw-bold mb-3">
-            Suggested Fix
-        </h3>
-
-        <p id="fixMessage" class="text-secondary small">
-            No fix generated yet.
-        </p>
-
-        <div class="row g-3 mb-3">
-
-            <!-- Original source code -->
-            <div class="col-12 col-lg-6">
-                <h4 class="h6 fw-semibold">
-                    Original Code
-                </h4>
-                <pre class="bg-light border rounded-2 p-3 overflow-auto"><code id="originalCode">No original code available.</code></pre>
-            </div>
-
-            <!-- AI suggested corrected code -->
-            <div class="col-12 col-lg-6">
-                <h4 class="h6 fw-semibold">
-                    Suggested Code
-                </h4>
-                <pre class="bg-light border border-primary rounded-2 p-3 overflow-auto"><code id="suggestedFix">No fix generated yet.</code></pre>
-            </div>
-        </div>
-
-        <button
-            type="button"
-            id="copyFixButton"
-            class="btn btn-outline-primary btn-sm"
-            disabled>
-            Copy Fix
-        </button>
-    </div>
-</div>
-
-
-        <!-- Compares automated tests before and after the suggested fix. -->
+        <!-- Story 13: Original and suggested code -->
         <div class="card rounded-3 mb-3">
             <div class="card-body p-3 p-lg-4">
                 <h3 class="h6 fw-bold mb-3">
-                    Validation Results
+                    Suggested Fix
                 </h3>
+
+                <p id="fixMessage"
+                   class="text-secondary small">
+                    No fix generated yet.
+                </p>
+
+                <div class="row g-3 mb-3">
+
+                    <!-- Original Code -->
+                    <div class="col-12 col-lg-6">
+                        <h4 class="h6 fw-semibold">
+                            Original Code
+                        </h4>
+
+                        <pre class="bg-light border rounded-2 p-3 overflow-auto"><code id="originalCode">No original code available.</code></pre>
+                    </div>
+
+                    <!-- Suggested Code -->
+                    <div class="col-12 col-lg-6">
+                        <h4 class="h6 fw-semibold">
+                            Suggested Code
+                        </h4>
+
+                        <pre class="bg-light border border-primary rounded-2 p-3 overflow-auto"><code id="suggestedFix">No fix generated yet.</code></pre>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    id="copyFixButton"
+                    class="btn btn-outline-primary btn-sm"
+                    disabled>
+                    Copy Fix
+                </button>
+            </div>
+        </div>
+
+        <!-- Story 25: Validation step -->
+        <div class="card rounded-3 mb-3">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-bold mb-3">
+                    Step 4: Review Validation Results
+                </h3>
+
+                <p class="small text-secondary">
+                    Compare the original code and suggested code
+                    using the same test cases.
+                </p>
+
                 <div class="row g-3">
 
-                    <!-- Displays test results from the original code. -->
+                    <!-- Before Fix -->
                     <div class="col-12 col-sm-6">
                         <div class="bg-danger-subtle border border-danger-subtle rounded-2 p-3 h-100">
                             <h4 class="h6 text-danger fw-bold mb-2">
                                 Before Fix
                             </h4>
+
                             <p id="testsBefore" class="small mb-0">
                                 Not tested
                             </p>
                         </div>
                     </div>
 
-                    <!-- Displays test results from the suggested correction. -->
+                    <!-- After Fix -->
                     <div class="col-12 col-sm-6">
                         <div class="bg-success-subtle border border-success-subtle rounded-2 p-3 h-100">
                             <h4 class="h6 text-success fw-bold mb-2">
                                 After Fix
                             </h4>
+
                             <p id="testsAfter" class="small mb-0">
                                 Not tested
                             </p>
-                            <!--highlights potential regressions-->
-                            <p id="regressionWarning"
-                               class="small text-danger fw-semibold mt-2 mb-0"
-                               role="status"
-                               aria-live="polite">
-                                Potential regressions will be shown here after validation.
+
+                            <p
+                                id="regressionWarning"
+                                class="small text-danger fw-semibold mt-2 mb-0"
+                                role="status"
+                                aria-live="polite">
+                                Potential regressions will appear here after validation.
                             </p>
                         </div>
                     </div>
                 </div>
 
-<!-- Story 17: Compare results for each test case. -->
-<div class="mt-4">
-    <h4 class="h6 fw-bold mb-3">
-        Test Case Comparison
-    </h4>
+                <!-- Story 17: Test comparison -->
+                <div class="mt-4">
+                    <h4 class="h6 fw-bold mb-3">
+                        Test Case Comparison
+                    </h4>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Test Case</th>
-                    <th scope="col">Before Fix</th>
-                    <th scope="col">After Fix</th>
-                    <th scope="col">Comparison</th>
-                </tr>
-            </thead>
-            <tbody id="testComparisonBody">
-                <tr>
-                    <td colspan="4" class="text-secondary text-center">
-                        No validation results available.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Test Case</th>
+                                    <th scope="col">Before Fix</th>
+                                    <th scope="col">After Fix</th>
+                                    <th scope="col">Comparison</th>
+                                </tr>
+                            </thead>
 
-    <p id="validationMessage"
-       class="small text-secondary mt-3"
-       role="status"
-       aria-live="polite">
-        Validation has not been run yet.
-    </p>
-</div>
+                            <tbody id="testComparisonBody">
+                                <tr>
+                                    <td colspan="4"
+                                        class="text-secondary text-center">
+                                        No validation results available.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
+                    <p
+                        id="validationMessage"
+                        class="small text-secondary mt-3"
+                        role="status"
+                        aria-live="polite">
+                        Validation has not been run yet.
+                    </p>
+                </div>
             </div>
         </div>
 
-        <!-- Allows the developer to review the AI suggestion. -->
+        <!-- Story 21: Developer makes the final decision -->
         <div class="card rounded-3">
             <div class="card-body p-3 p-lg-4">
+
                 <h3 class="h6 fw-bold mb-3">
-                    Developer Review
+                    Step 5: Developer Review
                 </h3>
+
                 <p class="text-secondary small mb-3">
-                    Review the suggested correction and test results
-                    before accepting the fix.
+                    Review the suggested correction and validation
+                    results before making your final decision.
+                    You can accept or reject the AI suggestion.
+                    Your original source files will not be changed
+                    automatically.
                 </p>
 
-                <!-- Remains disabled until developer review is implemented. -->
-                <button
-                    type="button"
-                    id="acceptFixButton"
-                    class="btn btn-primary"
-                    disabled>
-                    Accept Suggestion
-                </button>
+                <!-- Accept and Reject buttons -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button
+                        type="button"
+                        id="acceptFixButton"
+                        class="btn btn-primary"
+                        disabled>
+                        Accept Suggestion
+                    </button>
+
+                    <button
+                        type="button"
+                        id="rejectFixButton"
+                        class="btn btn-outline-danger"
+                        disabled>
+                        Reject Suggestion
+                    </button>
+                </div>
+
+                <!-- Story 21: Decision confirmation -->
+                <p
+                    id="decisionMessage"
+                    class="small text-secondary mb-0"
+                    role="status"
+                    aria-live="polite">
+                    No decision made yet.
+                </p>
+
+                <p class="small text-secondary mt-2 mb-0">
+                    Your decision is stored only for this page session.
+                    Accepting a suggestion does not mean the fix
+                    has been verified by tests.
+                </p>
             </div>
         </div>
+
     </div>
 </section>
