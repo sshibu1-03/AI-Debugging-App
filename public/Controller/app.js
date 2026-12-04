@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setSuggestion(null);
 
         ApiController.setLoading(true);
+        uploadCtrl.setSourceFilesDisabled(true); // prevents changing the file selection when analysis is being ran
         ApiController.setStatus(
             'Analyzing your bug... this can take up to a minute.',
             false
@@ -198,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ApiController.setStatus(err.message, true);
         } finally {
             ApiController.setLoading(false);
+            uploadCtrl.setSourceFilesDisabled(false); // after analysis is comeplete, re-enable file selection
         }
     });
 });

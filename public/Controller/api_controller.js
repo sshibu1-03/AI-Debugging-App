@@ -184,6 +184,14 @@ static showValidationResults(result) {
         status.classList.toggle('text-danger', isError);
     }
 
+    static showDecision(message, decision) {
+        const status = document.getElementById('decisionMessage');
+        status.textContent = message;
+        status.classList.toggle('text-success', decision === 'accepted');
+        status.classList.toggle('text-danger', decision === 'rejected');
+        status.classList.toggle('text-secondary', !decision);
+    }
+
     // Disables the Analyze button and shows a spinner while waiting.
     static setLoading(isLoading) {
         const button = document.getElementById('analyzeButton');

@@ -11,6 +11,13 @@ export class UploadController {
     constructor() {
         // Use the source input's ID so JSON test uploads stay separate.
         this.fileInput = document.getElementById('sourceFiles');
+        this.fileList = document.getElementById('sourceFileList');
+
+        // checks if the fileInput HTML exists befire event listener
+        this.fileInput?.addEventListener('change', () => {
+            this.renderSourceFiles(); // forces a re-render of the file list when the user changes file list
+        });
+        this.renderSourceFiles();
 
         // Tests stay in memory for this page. IDs remain stable when tests are removed.
         this.testCases = [];
@@ -34,6 +41,108 @@ export class UploadController {
         }
 
         return Array.from(this.fileInput.files);
+    }
+
+    // boolean to disable the file input and remove buttons when analysis is being ran
+    setSourceFilesDisabled(disabled) {
+        if (this.fileInput) {
+            this.fileInput.disabled = disabled;
+        }
+
+        this.fileList?.querySelectorAll('button').forEach(button => {
+            button.disabled = disabled;
+        });
+    }
+
+    // render selected source files with preview and removal
+    renderSourceFiles() {
+        if (!this.fileList) return; // if no list, return
+
+        // clear the existing list and get the selected files
+        // so it can be freshly rebuilt w/o duplicates
+        this.fileList.replaceChildren();
+        const files = this.getSelectedFiles();
+
+        // grabs HTML element to display number of files
+        const count = document.getElementById('sourceFileCount');
+        if (count) {
+            count.textContent = `${files.length} selected`;
+        }
+
+        // placeholder message when no files are selected
+        const emptyMessage = document.getElementById('noSourceFiles');
+        if (emptyMessage) {
+            emptyMessage.hidden = files.length > 0;
+        }
+
+        // loops through each selected file and
+        // creates a list item with a preview button and remove button
+        for (const file of files) {
+            const item = document.createElement('li');
+            item.className = 'border rounded p-3 mb-2';
+
+            const header = document.createElement('div');
+            header.className =
+                'd-flex justify-content-between align-items-start gap-2';
+
+            // preview button for each file 
+            const previewButton = document.createElement('button');
+            previewButton.type = 'button';
+            previewButton.className = 'btn btn-link p-0 text-break text-start';
+            previewButton.textContent = file.name;
+            previewButton.setAttribute('aria-expanded', 'false');
+
+            const preview = document.createElement('pre');
+            preview.className = 'small bg-light rounded p-2 mt-2 mb-0';
+            preview.style.whiteSpace = 'pre-wrap';
+            preview.style.overflowWrap = 'anywhere';
+            preview.hidden = true;
+
+            // when clicked, it allows the user to see the contents of the file in a text block
+            previewButton.addEventListener('click', async () => {
+                const isOpening = preview.hidden;
+                preview.hidden = !isOpening;
+                previewButton.setAttribute('aria-expanded', String(isOpening));
+
+                if (!isOpening || preview.dataset.loaded === 'true') return;
+
+                preview.textContent = 'Reading file...';
+                try {
+                    const content = await this.readFile(file);
+                    preview.textContent = typeof content === 'string'
+                        ? content
+                        : '';
+                    preview.dataset.loaded = 'true';
+                } catch (error) {
+                    preview.textContent = `Unable to read file: ${error.message}`;
+                }
+            });
+
+            // remove button for each file
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'btn btn-outline-danger btn-sm flex-shrink-0';
+            removeButton.textContent = 'Remove';
+            removeButton.setAttribute('aria-label', `Remove ${file.name}`);
+            removeButton.addEventListener('click', () => {
+                // when button is clicked, remove the file from the file input and re-render the list
+                const dataTransfer = new DataTransfer();
+                this.getSelectedFiles()
+                    .filter(selected => selected !== file)
+                    .forEach(selected => dataTransfer.items.add(selected));
+
+                this.fileInput.files = dataTransfer.files;
+                this.fileInput.dispatchEvent(
+                    new Event('change', { bubbles: true })
+                );
+            });
+
+            // appends the preview and remove buttons to the list item
+            // and then appends the list item to the file list
+            header.append(previewButton, removeButton);
+            item.append(header, preview);
+            this.fileList.appendChild(item);
+        }
     }
 
     // Read one file and return its contents
